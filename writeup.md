@@ -89,3 +89,28 @@ Mỗi lần chạy chương trình sẽ cho PID và TID khác nhau.
 - Các Thread trên cùng 1 Process chia sẻ không gian địa chỉ và tài nguyên của Process đó, nhưng mỗi Thread có thanh ghi trạng thái riêng
 
 ![alt text](assets/writeup/image-4.png)
+
+
+## 2.2 Handle và Access Rights
+
+**Handle** 
+- `Handle` là một giá trị tham chiếu đến một *Object* do hệ điều hành quản lý.
+- Thay vì cho phép chương trình tự do truy cập vào **Kernel Object**, Windows cung cấp *Handle* để chương trình tương tác với chúng thông qua Windows API ( [Các Object được  tham chiếu thông dụng như sau ](https://learn.microsoft.com/en-us/windows/win32/sysinfo/object-categories?source=recommendations) ) và quản lý các thông tin tham chiếu đó thông qua `Handle Table`
+![alt text](assets/writeup/image-7.png)
+![alt text](assets/writeup/image-6.png)
+- Một Kernel Object có thể được tham chiếu bởi nhiều Handle
+- Handle thông thường có ý nghĩa trong phạm vi Process đang có nó
+
+![alt text](assets/writeup/image-5.png)
+- 
+**Access Rights**
+- `Access Rights` là các quyền xác định những thao tác mà chương trình được phép thực hiện trên một Object thông qua  Handle
+- Hai `Handle` cùng tham chiếu đến một Object nhưng vẫn có thể được cấp quyền truy cập khác nhau.
+
+**Pseudo Handle**
+- `Pseudo Handle` là giá trị đặc biệt được Windows hiểu là tham chiếu đến đối tượng hiện tại, VD như Process, Thread đang thực thi
+
+|Đặc điểm |Handle|Pseudo Handle|
+|---|---|---|
+|Giá trị |Được hệ thống cấp|Giá trị đặc biệt|
+|Handle Table|Có mục tương đương|Không cần mục tương đương|

@@ -114,3 +114,31 @@ Mỗi lần chạy chương trình sẽ cho PID và TID khác nhau.
 |---|---|---|
 |Giá trị |Được hệ thống cấp|Giá trị đặc biệt|
 |Handle Table|Có mục tương đương|Không cần mục tương đương|
+|Object|Đối tượng được tham chiếu cụ thể|Được xác định theo ngữ cảnh|
+|Quyền truy cập|Theo quyền được truy cập|Theo ngữ nghĩa API|
+|CloseHandle()|Cần gọi khi không còn sử dụng|Không cần|
+
+### Experiment 
+- `GetCurrentProcess` và `GetCurrentThread` trả về **Pseudo Handle** , 2 giá trị đặc biệt và thường cố định là `-1` và `-2`
+![alt text](assets/writeup/image-8.png)
+
+- `CreateEventW` là 1 hàm dùng để tạo **Event Object** với chức năng **đồng bộ**
+- Khi chạy `CreateEventW()`, **Windows** tạo hoặc mở Event Object nó sẽ thêm *entry* vào **Handle Table** của Process, sau đó sẽ trả về giá trị `HANDLE` để chương trình sử dụng
+
+- Giá trị Handle phụ thuộc vào :
+```
+- Trạng thái hiện tại của Handle Table
+- Các Handle đã được tạo trước đó
+- Handle đã bị đóng
+- Các Windows cấp phát entry ở lần chạy đó
+```
+&rarr; Nên không có gì đảm bảo lần nào cấp cũng ra 1 giá trị giống 
+
+![alt text](assets/writeup/image-10.png)
+![alt text](assets/writeup/image-9.png)
+
+
+
+## 2.3 Virtural Address Space 
+- `Virtural Address Space` là tập hợp các địa chỉ bộ nhớ ảo mà một **Process** có thể sử dụng trong quá trình thực thi
+- Khi một **Process** được tạo ra, *Windows* cấp cho process đó một không gian địa chỉ ảo riêng biệt. Nhờ đó process có thể hoạt động như sở hữu một địa chỉ riêng biệt, mặc dù vẫn dùng chung một bộ nhớ vật lý

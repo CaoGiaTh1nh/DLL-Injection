@@ -152,4 +152,11 @@ Mỗi lần chạy chương trình sẽ cho PID và TID khác nhau.
 |Heap|Chứa dữ liệu cấp phát động chưa thực thi|
 |Stack|Lưu biến cục bộ và địa chỉ return|
 |DLL Modules|Chứa các thư viện DLL được ánh xạ vào process|
+|Mapped Memory|Chứa các vùng nhớ được ánh xạ|
+|Free/Reserved|Các vùng địa chỉ còn trống hoặc dành trước|
 
+- Mỗi Process đều có một địa chỉ ảo riêng, có thể process A và B đều bắt đầu với địa chỉ ảo là 0x1000. Nhưng thực tế CPU có cơ chế chuyển đổi VAS thành Physical Address khi truy cập bộ nhớ được ánh xạ.
+- Các Process sẽ không va chạm bộ nhớ với nhau
+### Experiment 
+- Khi mở rộng một dll, ở đây ví dụ là ntdll.dll trong executable image thấy : `.text .rdata .data .pdata .rscs .reloc`. Mỗi section đảm nhiệm một chức năng riêng với **QUYỀN TƯƠNG ỨNG** 
+![alt text](assets/writeup/image-11.png)

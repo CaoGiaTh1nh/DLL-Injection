@@ -140,5 +140,16 @@ Mỗi lần chạy chương trình sẽ cho PID và TID khác nhau.
 
 
 ## 2.3 Virtural Address Space 
+### Khái niệm
 - `Virtural Address Space` là tập hợp các địa chỉ bộ nhớ ảo mà một **Process** có thể sử dụng trong quá trình thực thi
-- Khi một **Process** được tạo ra, *Windows* cấp cho process đó một không gian địa chỉ ảo riêng biệt. Nhờ đó process có thể hoạt động như sở hữu một địa chỉ riêng biệt, mặc dù vẫn dùng chung một bộ nhớ vật lý
+- Khi một **Process** được tạo ra, *Windows* cấp cho process đó một không gian địa chỉ ảo riêng biệt. Nhờ đó process có thể hoạt động như sở hữu một địa chỉ riêng biệt, mặc dù vẫn dùng chung một bộ nhớ vật lý của máy
+- `VAS` của một process bao gồm nhiều vùng nhớ khác nhau. Mỗi vùng sẽ có từng chức vụ riêng
+
+|Memery Region| Chức vụ|
+|---|---|
+|Code Segment|Chứa các mã lệnh thực thi|
+|Data Segment|Chứa các biến global, static|
+|Heap|Chứa dữ liệu cấp phát động chưa thực thi|
+|Stack|Lưu biến cục bộ và địa chỉ return|
+|DLL Modules|Chứa các thư viện DLL được ánh xạ vào process|
+

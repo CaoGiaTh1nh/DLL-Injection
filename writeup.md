@@ -160,3 +160,4 @@ Mỗi lần chạy chương trình sẽ cho PID và TID khác nhau.
 ### Experiment 
 - Khi mở rộng một dll, ở đây ví dụ là ntdll.dll trong executable image thấy : `.text .rdata .data .pdata .rscs .reloc`. Mỗi section đảm nhiệm một chức năng riêng với **QUYỀN TƯƠNG ỨNG** 
 ![alt text](assets/writeup/image-11.png)
+

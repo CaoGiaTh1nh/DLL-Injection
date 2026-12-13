@@ -92,7 +92,7 @@ Mỗi lần chạy chương trình sẽ cho PID và TID khác nhau.
 
 
 ## 2.2 Handle và Access Rights
-
+### Sơ lược
 **Handle** 
 - `Handle` là một giá trị tham chiếu đến một *Object* do hệ điều hành quản lý.
 - Thay vì cho phép chương trình tự do truy cập vào **Kernel Object**, Windows cung cấp *Handle* để chương trình tương tác với chúng thông qua Windows API ( [Các Object được  tham chiếu thông dụng như sau ](https://learn.microsoft.com/en-us/windows/win32/sysinfo/object-categories?source=recommendations) ) và quản lý các thông tin tham chiếu đó thông qua `Handle Table`
@@ -118,7 +118,27 @@ Mỗi lần chạy chương trình sẽ cho PID và TID khác nhau.
 |Quyền truy cập|Theo quyền được truy cập|Theo ngữ nghĩa API|
 |CloseHandle()|Cần gọi khi không còn sử dụng|Không cần|
 
-### Experiment 
+### OpenProcess(), CloseHandle()
+
+
+- `OpenProcess()` dùng để mở một process đang tồn tại và lấy Handle tham chiếu đến Process Object tương ứng
+- `OpenProcess()` không tạo process mới, nó tạo một handle tham chiếu đến process object đang tồn tại
+```c
+HANDLE OpenProcess(
+    DWORD DwDesiredAccess,//Quyền truy cập được yêu cầu.
+    BOOL InheritHandle    // Cho phép process con kế thừa handle hay không
+    DWORD ProcessId       // PID của process cần mở
+)
+```
+[Bảng giá trị quyền  truy cập của DwDesireAccess](https://learn.microsoft.com/en-us/windows/win32/procthread/process-security-and-access-rights)
+
+- `CloseHandle()` để đóng  Handle hợp lệ mà không cần sài nữa.
+
+
+
+
+### Experiment 1
+
 - `GetCurrentProcess` và `GetCurrentThread` trả về **Pseudo Handle** , 2 giá trị đặc biệt và thường cố định là `-1` và `-2`
 ![alt text](assets/writeup/image-8.png)
 
@@ -157,7 +177,75 @@ Mỗi lần chạy chương trình sẽ cho PID và TID khác nhau.
 
 - Mỗi Process đều có một địa chỉ ảo riêng, có thể process A và B đều bắt đầu với địa chỉ ảo là 0x1000. Nhưng thực tế CPU có cơ chế chuyển đổi VAS thành Physical Address khi truy cập bộ nhớ được ánh xạ.
 - Các Process sẽ không va chạm bộ nhớ với nhau
-### Experiment 
+
+### Struct 
+- `VirtualAlloc` [nguồn](https://learn.microsoft.com/en-us/windows/win32/api/memoryapi/nf-memoryapi-virtualalloc)
+```
+LPVOID VirtualAlloc(
+    LPVOID lpAddress,         // Ở đâu
+    SIZE_T dwSize,           // Bao nhiêu
+    DWORD flAllocationType,  // Cấp phát kiểu gì
+    DWORD flProtect          // Quyền truy cập là gì
+)
+
+- lpAddress : 
+    + Truyền NULL = Nhờ windows tự chọn chỗ phù hợp
+    + Truyền địa chỉ cụ thể = Tự quản lý hoặc kích hoạt vùng nhớ đã chuẩn bị từ trước
+
+- flAllocationType:
+    + MEM_RESERVE : Giữ chỗ trước một dãi địa chỉ ảo để không bị chiếm, chưa tốm RAM, chưa thể ghi dữ liệu vào đây
+    + MEM_COMMIT : Cấp phát thật, gắn bộ nhớ vật lý vào vùng đã chọn
+    + MEM_RESERVE | MEM_COMMIT : vừa đặt chỗ, vừa cấp phát ngay
+
+- flProtect:
+    + PAGE_READWRITE : Cho phép đọc và ghi dữ liệu 
+    + PAGE_READONLY : Chỉ được đọc
+    + PAGE_EXECUTE_READWRITE : Đọc ghi và thực thi
+    + PAGE_NOACCESS : Cấm mọi thao tác
+```
+
+
+### Experiment 1
 - Khi mở rộng một dll, ở đây ví dụ là ntdll.dll trong executable image thấy : `.text .rdata .data .pdata .rscs .reloc`. Mỗi section đảm nhiệm một chức năng riêng với **QUYỀN TƯƠNG ỨNG** 
 ![alt text](assets/writeup/image-11.png)
 
+### Experiment 2 - Memory Allocation
+- Khi một chương trình yêu cầu Windows cấp bộ nhớ, điều gì xảy ra bên trong VAS của process
+
+![alt text](assets/writeup/image-12.png)
+
+- Sau khi cấp phát, vì xin 5000 bytes, nên sang page 2, chương trình cấp cho 8KB
+- Vùng nhớ mới được phân loại là Private Data
+- Quyền được cấp tương ứng với Memory Protection
+![alt text](assets/writeup/image-14.png)
+![alt text](assets/writeup/image-13.png)
+- Khi `VirtualFree()` với tham số RELEASE , private data đó sẽ biến mất
+
+
+### Experiment 3 - Virtual Protect
+```
+BOOL VirtualProtect(
+    LPVOID lpAddress,           / Địa chỉ cần thay đổi quyền
+    SIZE_T dwSize,              / Kích thước vùng
+    DWORD  flNewProtect,        / Quyền mới
+    PDWORD lpflOldProtect       / Con trỏ nhận giá trị quyền truy cập cũ
+);
+
+trả về 0 nếu thất bại, !=0 nếu thành công
+```
+[danh sách quyền truy cập](https://learn.microsoft.com/en-us/windows/win32/Memory/memory-protection-constants)
+
+- Thực hành với script ở `protect_lab.cpp`
+![alt text](assets/writeup/image-15.png)
+![alt text](assets/writeup/image-17.png)
+-> Vùng nhớ vừa cấp, có chức năng R-W
+
+![alt text](assets/writeup/image-16.png)
+-> Ghi vào vùng nhớ `0x41` sau đó chuyển quyền về **PAGE_READONLY**, cả IDA và VMMap đều bắt được, đồng thời thì đẩy giá trị `oldProtect` thành [0x4 PAGE_READWRITE](https://learn.microsoft.com/en-us/windows/win32/Memory/memory-protection-constants#:~:text=an%20access%20violation.-,PAGE_READWRITE,0x04,-Enables%20read%2Donly)
+
+![alt text](assets/writeup/image-18.png)
+![alt text](assets/writeup/image-19.png)
+-> Giá trị temp được lưu lại sang địa chỉ khác là 0x2 tương ứng với PAGE_READONLY, đồng thời restore lại quyền 
+![alt text](assets/writeup/image-20.png)
+-> Free xong thì vùng alloc đó bị xóa, cũng không truy cập vào lại v3 trên IDA được
+![alt text](assets/writeup/image-21.png)

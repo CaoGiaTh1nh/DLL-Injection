@@ -120,7 +120,6 @@ Mỗi lần chạy chương trình sẽ cho PID và TID khác nhau.
 
 ### OpenProcess(), CloseHandle()
 
-
 - `OpenProcess()` dùng để mở một process đang tồn tại và lấy Handle tham chiếu đến Process Object tương ứng
 - `OpenProcess()` không tạo process mới, nó tạo một handle tham chiếu đến process object đang tồn tại
 ```c
@@ -157,7 +156,20 @@ HANDLE OpenProcess(
 ![alt text](assets/writeup/image-10.png)
 ![alt text](assets/writeup/image-9.png)
 
+### Experiment 2 - Handle
+![alt text](assets/writeup/image-22.png)
 
+- Mỗi lần gọi `OpenProcess()` thành công, Windows tạo một Handle mới
+- Hai Handle cùng tham chiếu đến một process với 2 quyền truy cập khác nhau
+```
+PROCESS_QUERY_INFORMATION          // 0x0400
+PROCESS_QUERY_LIMITED_INFORMATION  // 0x1000
+```
+![alt text](assets/writeup/image-23.png)
+
+- Sau khi CloseHandle() thì cũng biến mất khỏi Handle Table
+
+&rarr; Handle không chỉ là một giá trị tham chiếu đến Kernel Object, mà mỗi Handle còn gắn với một Access Mark riêng tương ứng với quyền trên đối tượng đó.
 
 ## 2.3 Virtural Address Space 
 ### Khái niệm
@@ -249,3 +261,4 @@ trả về 0 nếu thất bại, !=0 nếu thành công
 ![alt text](assets/writeup/image-20.png)
 -> Free xong thì vùng alloc đó bị xóa, cũng không truy cập vào lại v3 trên IDA được
 ![alt text](assets/writeup/image-21.png)
+

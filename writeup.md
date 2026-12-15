@@ -262,3 +262,22 @@ trả về 0 nếu thất bại, !=0 nếu thành công
 -> Free xong thì vùng alloc đó bị xóa, cũng không truy cập vào lại v3 trên IDA được
 ![alt text](assets/writeup/image-21.png)
 
+## 2.4 Remote Memory Management
+> Nếu mỗi Process có Virtual Address Space riêng, thì làm sao Process A có thể truy vấn và thay đổi bộ nhớ thuộc Process B
+
+- **Remote Memory Management** giúp Process A sử dụng một *process handle* hợp lệ để yêu cầu Windows thao tác tới Virtual Address Space B
+    + Cấp phát và giải phóng bộ nhớ
+    + Truy vấn trạng thái, thuộc tính của vùng nhớ
+    + Thay đổi quyền bảo vệ 
+    + Đọc và ghi dữ liệu 
+
+
+|Local API|Remote API|Mục đích|
+|---|---|---|
+|VirtualAlloc()|VirtualAllocEx()|Cấp phát bộ nhớ|
+|VirtualFree()|VirtualFreeEx()|Giải phóng bộ nhớ|
+|VirtualProtect()|VirtualProtectEx()|Thay đổi mem protect|
+|VirtualQuery()|VirtualQueryEx()|Truy vấn thông tin vùng nhớ|
+|__|ReadProcessMemory()|Đọc dữ liệu Process khác|
+|__|WriteProcessMemory()|Ghi dữ liệu vào Process khác|
+

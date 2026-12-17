@@ -281,3 +281,22 @@ trả về 0 nếu thất bại, !=0 nếu thành công
 |__|ReadProcessMemory()|Đọc dữ liệu Process khác|
 |__|WriteProcessMemory()|Ghi dữ liệu vào Process khác|
 
+- Điểm khác biệt của các hàm API `Ex` là sẽ có thêm `[in]  HANDLE  hProcess` để chỉ định HANDLE tiến trình đích
+
+```c
+LPVOID VirtualAlloc(
+    NULL,
+    4096,
+    MEM_COMMIT | MEM_RESERVE,
+    PAGE_READWRITE
+)
+
+====/====
+LPVOID VirtualAllocEx(
+    hProcess,       // Handle đại diện cho process được thao tác
+    NULL,           // Windows tự chọn địa chỉ phù hợp
+    4096,           // size
+    MEM_COMMIT | MEM_RESERVE,   
+    PAGE_READWRITE      // protect
+)
+```

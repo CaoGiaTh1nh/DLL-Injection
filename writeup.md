@@ -300,3 +300,30 @@ LPVOID VirtualAllocEx(
     PAGE_READWRITE      // protect
 )
 ```
+### Experiment
+![alt text](assets/writeup/image-24.png)
+- `observer.exe` sử dụng **VirtualQueryEx()** để truy vấn thông tin vùng nhớ thuộc `target.exe`
+```cpp
+target.exe :
+
+    LPVOID addr = VirtualAlloc(
+        NULL,   
+        size,   // 4096
+        MEM_RESERVE | MEM_COMMIT, // 0x1000
+        PAGE_READWRITE //0x4
+    );
+```
+
+```
+Truy vấn được :
+
+BaseAddress : 000001b9ae5e0000
+RegionSize : 4096
+State : 0x1000
+Protect : 0x4
+Type : 0x20000
+```
+
+## 2.5 DLL Loading
+
+- 

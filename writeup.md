@@ -325,5 +325,14 @@ Type : 0x20000
 ```
 
 ## 2.5 DLL Loading
+|API    |   Chức năng|
+|--------|-------|
+|   LoadLibraryW()     | Nạp DLL vào process hiện tại  |
+|LoadLibraryExW()| Như trên nhưng có thêm tùy chọn|
+|GetModuleHandleW()|     Lấy handle của module được nạp|
+|GetProcAddress()| Lấy địa chỉ module được nạp|
+|GetModuleFileNameW()|Lấy đường dẫn của module|
+|FreeLibrary| Giải phóng|
 
-- 
+
+

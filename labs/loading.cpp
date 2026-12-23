@@ -2,8 +2,8 @@
 #include <windows.h>
 
 int main(){
-    HMODULE hModule = LoadLibraryExW(
-        L"user32.dll",
+    HMODULE hModule = LoadLibraryExA(
+        "user32.dll",
         nullptr,
         LOAD_LIBRARY_SEARCH_SYSTEM32
     );
@@ -37,10 +37,10 @@ int main(){
     custom(
         NULL,
         "Hello",
-        "ABCD",
+        "BimBimBamBam",
         MB_OK
     );
-
+    FreeLibrary(hModule);
 
     return 0;
 }

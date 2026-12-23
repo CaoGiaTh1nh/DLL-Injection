@@ -333,6 +333,63 @@ Type : 0x20000
 |GetProcAddress()| Lấy địa chỉ module được nạp|
 |GetModuleFileNameW()|Lấy đường dẫn của module|
 |FreeLibrary| Giải phóng|
+- Chỉ đơn giản là Load thư viện DLL  vào thôi, nhưng resolve, nạp chay tí cho đỡ đáng nghi
 
+```c
+#include <stdio.h>
+#include <windows.h>
 
+int main(){
+    HMODULE hModule = LoadLibraryExA(
+        "user32.dll",
+        nullptr,
+        LOAD_LIBRARY_SEARCH_SYSTEM32
+    );
 
+    if(hModule == nullptr){
+        printf("load fail\n");
+        return 1;
+    }
+    
+    printf("dll load at : %p\n",hModule);
+
+    FARPROC func = GetProcAddress(
+        hModule,
+        "MessageBoxA"
+    );
+
+    printf("MessageBoxA at : %p\n", func);
+    getchar();
+    
+    if(func== nullptr){
+        FreeLibrary(hModule);
+        return 1;
+    }
+
+    using MessageBoxCustom = int(WINAPI*)(
+        HWND, LPCSTR  ,LPCSTR  ,UINT   
+    );
+
+    auto custom = (MessageBoxCustom)(func);
+
+    custom(
+        NULL,
+        "Hello",
+        "BimBimBamBam",
+        MB_OK
+    );
+    FreeLibrary(hModule);
+    return 0;
+}
+```
+![alt text](assets/writeup/image-25.png)
+- Duyệt tìm `user32.dll` trong *SYSTEM32* và nạp ![alt text](assets/writeup/image-26.png)
+- Nạp lệnh API
+![alt text](assets/writeup/image-27.png)
+
+- ![alt text](assets/writeup/image-28.png)
+![alt text](assets/writeup/image-29.png)
+
+## 2.6 Module Management
+
+- 

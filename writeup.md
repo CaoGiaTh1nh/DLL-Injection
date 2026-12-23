@@ -392,4 +392,12 @@ int main(){
 
 ## 2.6 Module Management
 
-- 
+- `GetModuleHandle` là Window API dùng để lấy handle của một module(.exe, .dll) đã load vào không gian địa chỉ của process
+
+```cpp
+HMODULE GetModuleHandleA(
+    LPSTR lpModuleName // tên module cần tìm, NULL = process hiện tại
+)
+```
+![alt text](assets/writeup/image-30.png)
+

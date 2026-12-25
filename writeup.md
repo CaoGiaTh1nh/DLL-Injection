@@ -391,7 +391,7 @@ int main(){
 ![alt text](assets/writeup/image-29.png)
 
 ## 2.6 Module Management
-
+## GetModuleHandle
 - `GetModuleHandle` là Window API dùng để lấy handle của một module(.exe, .dll) đã load vào không gian địa chỉ của process
 
 ```cpp
@@ -400,4 +400,54 @@ HMODULE GetModuleHandleA(
 )
 ```
 ![alt text](assets/writeup/image-30.png)
+
+## 2.7 DllMain 
+
+```c
+BOOL WINAPI DllMain(
+    HINSTANCE hintstDLL, // Base address cua dll
+    DWORD fwReason,     // Ly do Windows goi Dll Main
+    LPVOID lpvReserved // Thong tin bo sung 
+)
+{
+    //xu li dua tren ly do DllMain duoc goi
+    switch(fdwReason){
+        case DLL_PROCESS_ATTACH:
+            //load dll vao process
+            // khoi tao tai nguyen chung cua dll
+            // return FALSE neu khoi tao  that bat
+
+            break;
+        
+
+        case DLL_THREAD_ATTACH:
+            //Mot thread moi duoc tao
+            // Khoi tao tai nguyen rieng cho thread
+
+            break;
+
+        case DLL_THREAD_DETACH:
+            //Mot thread ket thuc binh thuong
+            // Giai phong tai nguyen rieng cua thread
+
+        case DLL_PROCESS_DETACH:
+            //DLL bi unload khoi process
+            if(lpvReserved != nullptr){
+                //process dang ket thuc
+                // Bo qua cleanup bo nho
+
+                break;
+            }
+            // DLL bi giai phong hoac load that bai 
+            // Giai phong tai nguyen da khoi tao
+
+            break;
+    }
+    //Bao khoi tao thanh cong khi PROCESS_ATTACH
+    return TRUE;
+}
+```
+### 2.7.1 DLL Lifecycle
+    
+
 

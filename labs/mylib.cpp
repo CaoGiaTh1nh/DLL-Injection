@@ -14,6 +14,26 @@ BOOL WINAPI DllMain(
 ){
     switch(fdwReason){
         case DLL_PROCESS_ATTACH:
-        g_hModule = hinstDLL
+        g_hModule = hinstDLL;
+        number = 100;
+
+        break;
+    
+
+    case DLL_THREAD_ATTACH:
+        break;
+    
+    case DLL_THREAD_DETACH:
+        break;
+    
+    case DLL_PROCESS_DETACH:
+        if(lpvReserved != nullptr){
+            break;
+        }
+        number = 0;
+        g_hModule = nullptr
+        break;
+    
     }
+    return TRUE;   
 }

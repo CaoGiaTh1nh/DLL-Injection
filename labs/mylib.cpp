@@ -12,7 +12,7 @@ BOOL WINAPI DllMain(
     DWORD fdwReason,
     LPVOID lpvReserved
 ){
-    switch(fdwReason){
+    switch(fdwReason){  
         case DLL_PROCESS_ATTACH:
         g_hModule = hinstDLL;
         number = 100;
@@ -31,9 +31,9 @@ BOOL WINAPI DllMain(
             break;
         }
         number = 0;
-        g_hModule = nullptr
+        g_hModule = nullptr;
         break;
     
     }
     return TRUE;   
-}
+} 
